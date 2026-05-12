@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherAI — ML Powered Forecast</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Animated background -->
+  <div class="bg-canvas">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="noise"></div>
+
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- App shell -->
+  <div class="shell">
+
+    <!-- ── Header ── -->
+    <header id="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <div class="logo-dot"></div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+        </div>
+        <span>WeatherAI</span>
+      </div>
+      <div class="header-right">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          LIVE DATA
+        </div>
+        <span class="tag">ML FORECAST v2.0</span>
+      </div>
+    </header>
+
+    <!-- ── Hero Search ── -->
+    <div class="hero-section" id="heroSection">
+      <div class="hero-text">
+        <h1>Predict the <span class="gradient-text">weather</span><br/>before it happens.</h1>
+        <p class="hero-sub">Real-time forecast powered by machine learning</p>
+      </div>
+
+      <div class="search-wrap" id="searchWrap">
+        <div class="search-box" id="searchBox">
+          <div class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+          </div>
+          <input type="text" id="cityInput" placeholder="Search any city..." autocomplete="off" />
+          <button class="btn btn-loc" id="locBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+            My Location
+          </button>
+          <button class="btn btn-search" id="searchBtn">
+            Search
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Status ── -->
+    <div id="status"></div>
+
+    <!-- ── Result ── -->
+    <div id="result">
+
+      <!-- Row 1: Hero temp + Metrics -->
+      <div class="main-grid">
+
+        <!-- Hero Card -->
+        <div class="card hero-card" id="heroCard">
+          <div class="card-glow"></div>
+          <div class="hero-top">
+            <div class="city-line">
+              <span class="city-dot"></span>
+              <span id="cityLine">LOADING</span>
+            </div>
+            <div class="weather-badge" id="weatherBadge">--</div>
+          </div>
+
+          <div class="temp-display">
+            <span class="temp-value" id="tempVal">--</span>
+            <div class="temp-right">
+              <span class="temp-unit">°C</span>
+              <span class="weather-emoji" id="heroEmoji">🌤</span>
+            </div>
+          </div>
+
+          <div class="condition-row">
+            <span id="conditionText">Loading...</span>
+          </div>
+
+          <!-- Mini stats inside hero -->
+          <div class="hero-mini-stats">
+            <div class="mini-stat">
+              <span class="mini-label">Humidity</span>
+              <span class="mini-val" id="humVal">--%</span>
+            </div>
+            <div class="mini-divider"></div>
+            <div class="mini-stat">
+              <span class="mini-label">Wind</span>
+              <span class="mini-val" id="windVal">-- km/h</span>
+            </div>
+            <div class="mini-divider"></div>
+            <div class="mini-stat">
+              <span class="mini-label">Feels Like</span>
+              <span class="mini-val" id="feelsVal">--°C</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metrics Card -->
+        <div class="card metrics-card" id="metricsCard">
+          <div class="card-glow glow-green"></div>
+          <div class="metrics-title">Atmospheric Data</div>
+
+          <div class="metrics-list">
+
+            <div class="metric-row">
+              <div class="metric-left">
+                <div class="metric-icon-wrap icon-blue">💧</div>
+                <span class="metric-name">Humidity</span>
+              </div>
+              <div class="metric-right">
+                <div class="metric-bar-wrap">
+                  <div class="metric-bar bar-blue" id="humBar"></div>
+                </div>
+                <span class="metric-val" id="humValM">--%</span>
+              </div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-left">
+                <div class="metric-icon-wrap icon-orange">🌬</div>
+                <span class="metric-name">Wind Speed</span>
+              </div>
+              <div class="metric-right">
+                <span class="metric-val" id="windValM">-- km/h</span>
+              </div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-left">
+                <div class="metric-icon-wrap icon-red">🌡</div>
+                <span class="metric-name">Feels Like</span>
+              </div>
+              <div class="metric-right">
+                <span class="metric-val" id="feelsValM">--°C</span>
+              </div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-left">
+                <div class="metric-icon-wrap icon-green">👁</div>
+                <span class="metric-name">Visibility</span>
+              </div>
+              <div class="metric-right">
+                <div class="metric-bar-wrap">
+                  <div class="metric-bar bar-green" id="visBar"></div>
+                </div>
+                <span class="metric-val" id="visVal">-- km</span>
+              </div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-left">
+                <div class="metric-icon-wrap icon-purple">📊</div>
+                <span class="metric-name">Pressure</span>
+              </div>
+              <div class="metric-right">
+                <span class="metric-val" id="pressVal">-- hPa</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: 7-Day Forecast -->
+      <div class="card full forecast-card" id="forecastCard">
+        <div class="card-glow glow-purple"></div>
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-label">7-Day Forecast</span>
+            <span class="section-line"></span>
+          </div>
+          <span class="ml-chip">
+            <span class="ml-chip-dot"></span>
+            Days 6–7: ML Predicted
+          </span>
+        </div>
+        <div class="forecast-strip" id="forecastStrip"></div>
+      </div>
+
+      <!-- Row 3: ML Analysis -->
+      <div class="card full ml-card" id="mlCard">
+        <div class="card-glow glow-cyan"></div>
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-label">ML Temperature Analysis</span>
+            <span class="section-line"></span>
+          </div>
+          <span class="ml-chip">
+            <span class="ml-chip-dot"></span>
+            scikit-learn Linear Regression
+          </span>
+        </div>
+
+        <!-- Formula grid -->
+        <div class="formula-grid">
+          <div class="formula-box" id="mlEq">
+            <span class="formula-label">MODEL</span>
+            <span class="formula-val">calculating...</span>
+          </div>
+          <div class="formula-box" id="mlSlope">
+            <span class="formula-label">SLOPE</span>
+            <span class="formula-val">--</span>
+          </div>
+          <div class="formula-box highlight-box" id="mlR2">
+            <span class="formula-label">R² ACCURACY</span>
+            <span class="formula-val">--%</span>
+          </div>
+          <div class="formula-box" id="mlP6">
+            <span class="formula-label">DAY +6</span>
+            <span class="formula-val">--°C</span>
+          </div>
+          <div class="formula-box" id="mlP7">
+            <span class="formula-label">DAY +7</span>
+            <span class="formula-val">--°C</span>
+          </div>
+          <div class="formula-box" id="mlTrend">
+            <span class="formula-label">TREND</span>
+            <span class="formula-val">--</span>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-wrap">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+    <!-- end #result -->
+
+  </div>
+  <!-- end .shell -->
+
+  <!-- JS -->
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/ui.js"></script>
+
+</body>
+</html>
